@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Kamu Alım Takip — Admin Paneli</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-canvas: #F4F5F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-input: #F1F5F9;
+      --sidebar-bg: #0F172A;
+      --sidebar-hover: #1E293B;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --red: #DC2626;
+      --red-tint: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #EAB308;
+      --amber-dark: #B45309;
+      --blue: #2563EB;
+      --gray: #64748B;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { border: none; background: none; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       2. AUTHENTICATION SCREEN
+       ========================================================================== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: radial-gradient(circle at top, #1E293B 0%, #0F172A 65%, #020617 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 30px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
+    }
+
+    .auth-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #0F172A;
+    }
+
+    .auth-sub {
+      text-align: center;
+      font-size: 13px;
+      color: #64748B;
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+
+    .auth-error {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .auth-info {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94A3B8;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #E2E8F0;
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .btn-google:hover { background: #F8FAFC; }
+
+    .auth-reset-btn {
+      display: block;
+      margin: 14px auto 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2563EB;
+    }
+    .auth-reset-btn:hover { text-decoration: underline; }
+
+    /* ==========================================================================
+       3. ADMIN SHELL (SIDEBAR + TOPBAR + MOBILE NAV)
+       ========================================================================== */
+    .admin-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      display: none;
+      width: 260px;
+      background: var(--sidebar-bg);
+      color: #94A3B8;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      border-right: 1px solid #1E293B;
+    }
+    @media (min-width: 1024px) {
+      .sidebar { display: flex; }
+    }
+
+    .sidebar-brand {
+      padding: 18px 18px;
+      border-bottom: 1px solid #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name { font-size: 14.5px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
+    .brand-sub { font-size: 11px; font-weight: 700; color: #4ADE80; margin-top: 2px; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .side-btn {
+      width: 100%;
+      padding: 10.5px 12px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #94A3B8;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .side-btn:hover { background: var(--sidebar-hover); color: #F8FAFC; }
+    .side-btn.is-active {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+    .side-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .nav-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid #1E293B;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      flex-shrink: 0;
+    }
+
+    .main-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding-bottom: 76px;
+    }
+    @media (min-width: 1024px) {
+      .main-col { padding-left: 260px; padding-bottom: 28px; }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .topbar { padding: 13px 26px; }
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      color: #15803D;
+      border: 1px solid #A7F3D0;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .email-badge {
+      display: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (min-width: 768px) {
+      .email-badge { display: inline-block; }
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .view-container {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    @media (min-width: 1024px) {
+      .view-container { padding: 24px 26px; }
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 1024px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mob-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: relative;
+    }
+    .mob-btn.is-active { color: var(--green); background: rgba(22, 163, 74, 0.12); }
+    .mob-badge {
+      position: absolute;
+      top: 2px;
+      right: 10px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       4. BUTTONS, PANELS, FORMS & GRIDS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--green); color: #FFFFFF; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25); }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-dark { background: #0F172A; color: #FFFFFF; }
+    .btn-dark:hover { background: #1E293B; }
+    .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .btn-secondary:hover { background: var(--border-subtle); }
+    .btn-danger { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+    .btn-danger:hover { background: #FEE2E2; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-blue:hover { background: #1D4ED8; }
+    .btn-sm { padding: 6.5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border-bottom: 3px solid transparent;
+    }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; color: var(--text-muted); }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; line-height: 1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9.5px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--green); background: #FFFFFF; }
+    .textarea { resize: vertical; line-height: 1.45; }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 6.5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip.is-active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .switch-row input { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+
+    /* ==========================================================================
+       5. USER APP EXACT CARDS & CIRCULAR COLORED BUBBLES
+       ========================================================================== */
+    .u-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      border-left-width: 5px;
+      border-left-style: solid;
+      box-shadow: var(--shadow-sm);
+      padding: 13px 14px;
+    }
+    .u-card.st-green { border-left-color: #16A34A; }
+    .u-card.st-red {
+      border-left-color: #DC2626;
+      background: #FEF2F2;
+      border-color: #FECACA;
+      border-left-color: #DC2626;
+    }
+    .u-card.st-yellow { border-left-color: #EAB308; }
+    .u-card.st-gray { border-left-color: #64748B; opacity: 0.78; }
+
+    .u-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .u-inst { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; color: #334155; }
+    .u-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .u-badge.st-green { background: #16A34A; color: #FFFFFF; }
+    .u-badge.st-red { background: #DC2626; color: #FFFFFF; }
+    .u-badge.st-yellow { background: #FACC15; color: #422006; }
+    .u-badge.st-gray { background: #64748B; color: #FFFFFF; }
+    .u-title { margin-top: 5px; font-size: 17.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.25px; line-height: 1.25; }
+    .u-date { margin-top: 7px; font-size: 12.5px; color: #475569; }
+    .u-date strong { color: #0F172A; }
+
+    .bubbles-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .b-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .b-int-yes { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .b-int-yes .b-circle { background: #EF4444; }
+    .b-int-no { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .b-int-no .b-circle { background: #10B981; }
+    .b-kpss { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+    .b-kpss .b-circle { background: #3B82F6; }
+    .b-edu { background: #F5F3FF; border-color: #DDD6FE; color: #5B21B6; }
+    .b-edu .b-circle { background: #8B5CF6; }
+    .b-emp { background: #F0FDFA; border-color: #99F6E4; color: #115E59; }
+    .b-emp .b-circle { background: #14B8A6; }
+    .b-chan { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .b-chan .b-circle { background: #F59E0B; }
+    .b-extra { background: #FDF2F8; border-color: #FBCFE8; color: #9D174D; }
+    .b-extra .b-circle { background: #EC4899; }
+
+    /* ==========================================================================
+       6. SPLIT-SCREEN EDITOR & SOCIAL STUDIO
+       ========================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .split-grid { grid-template-columns: 7fr 5fr; }
+      .sticky-preview { position: sticky; top: 76px; }
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .studio-grid { grid-template-columns: 5fr 7fr; }
+    }
+
+    .canvas-stage {
+      display: flex;
+      justify-content: center;
+      background: #E2E8F0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .canvas-stage canvas {
+      width: 100%;
+      max-width: 315px;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      display: block;
+    }
+
+    .radio-toggle {
+      display: inline-flex;
+      background: #E2E8F0;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 3px;
+    }
+    .radio-toggle button {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .radio-toggle button.active-no { background: #10B981; color: #FFFFFF; }
+    .radio-toggle button.active-yes { background: #EF4444; color: #FFFFFF; }
+
+    /* ==========================================================================
+       7. PERMISSION BANNER, MODAL & TOAST
+       ========================================================================== */
+    .perm-alert {
+      background: #FEF2F2;
+      border: 1.5px solid #FECACA;
+      color: #991B1B;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.is-visible { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 250;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: calc(100vw - 32px);
+    }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+    .toast-dot { width: 8px; height: 8px; border-radius: 999px; background: #22C55E; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. FIREBASE ADMIN LOGIN SCREEN ==================== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+      </div>
+      <h1 class="auth-title">Kamu Alım Takip — Admin</h1>
+      <p class="auth-sub">Firebase Yönetici Hesabınızla Giriş Yapın</p>
+
+      <div id="auth-error" class="auth-error hidden"></div>
+      <div id="auth-info" class="auth-info hidden"></div>
+
+      <form id="login-form" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label for="login-email">Yönetici E-posta Adresi</label>
+          <input id="login-email" type="email" class="input" required placeholder="ornek@gmail.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Şifre</label>
+          <input id="login-password" type="password" class="input" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width:100%; padding:11.5px; font-size:13.5px; margin-top:4px;">
+          E-posta ile Giriş Yap
+        </button>
+      </form>
+
+      <div class="auth-divider">veya</div>
+
+      <button id="btn-google-login" type="button" class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#34A353" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.86-3c-.98.66-2.23 1.06-3.42 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        </svg>
+        <span>Google ile Yönetici Girişi</span>
+      </button>
+
+      <button id="btn-reset-pass" type="button" class="auth-reset-btn">Şifremi Unuttum (Sıfırlama Maili Gönder)</button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. AUTHENTICATED ADMIN SHELL ==================== -->
+  <div id="admin-shell" class="admin-shell hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Kamu Alım Takip</div>
+          <div class="brand-sub">Admin Paneli</div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <span class="live-dot"></span>
+        <span>Firestore Canlı Bağlı</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="topbar-title" class="topbar-title">Özet Paneli</h2>
+          <span class="live-pill">
+            <span class="live-dot" style="width:6px; height:6px; box-shadow:none;"></span>
+            <span>Firebase Canlı</span>
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="topbar-email" class="email-badge"></span>
+          <button id="btn-top-new" type="button" class="btn btn-primary">+ Yeni İlan</button>
+          <button id="btn-logout" type="button" class="btn btn-secondary">Çıkış Yap</button>
+        </div>
+      </header>
+
+      <main class="view-container">
+        <div id="perm-alert" class="perm-alert hidden"></div>
+        <div id="view-mount"></div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav id="mobile-nav" class="mobile-nav"></nav>
+  </div>
+
+  <!-- ==================== 3. CUSTOM CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="confirm-title" style="font-size:16px; font-weight:800;">Onay</h3>
+      <p id="confirm-desc" style="font-size:13px; color:#64748B; margin-top:6px; line-height:1.5;"></p>
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:8px;">
+        <button id="confirm-cancel" type="button" class="btn btn-secondary">Vazgeç</button>
+        <button id="confirm-ok" type="button" class="btn btn-danger" style="background:#DC2626; color:#FFFFFF; border:none;">Evet, Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-dot" class="toast-dot"></span>
+    <span id="toast-text">İşlem tamamlandı</span>
+  </div>
+
+  <!-- ==================== 5. FIREBASE v10.14.1 MODULAR APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE INITIALIZATION
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyB_R_0XcfBmXwb9ddVOdq7IO2TP9CIcAYU",
+      authDomain: "kamu-alim-takip.firebaseapp.com",
+      projectId: "kamu-alim-takip",
+      storageBucket: "kamu-alim-takip.firebasestorage.app",
+      messagingSenderId: "177599355388",
+      appId: "1:177599355388:web:fa206adaf834f096ce7a79"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // =========================================================================
+    // 2. CONSTANTS & SVG ICONS
+    // =========================================================================
+    const TR_MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    const CATEGORIES = ["Memur", "İşçi", "Sağlık", "Askeri/Güvenlik", "Merkezi Atama", "Diğer"];
+
+    const ICONS = {
+      dashboard: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>',
+      listings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
+      queue: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle></svg>',
+      studio: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1"></circle></svg>',
+      settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>',
+      intYes: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>',
+      intNo: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      kpss: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>',
+      edu: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>',
+      emp: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+      chan: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>',
+      extra: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
+    };
+
+    // =========================================================================
+    // 3. STATE
+    // =========================================================================
+    const state = {
+      user: null,
+      activeView: "dashboard", // dashboard | listings | queue | editor | studio | settings
+      postings: [],
+      banner: { isActive: false, text: "", type: "info", linkUrl: "" },
+      settings: {
+        siteName: "Kamu Alım Takip",
+        siteUrl: "https://kamu-alim-site.vercel.app",
+        whatsappChannelUrl: "https://whatsapp.com/channel/kamualimtakip",
+        instagramHandle: "@kamualimtakip",
+        requireAuthForPdf: false
+      },
+      searchQuery: "",
+      listFilter: "Tümü",
+      editingDraft: null,
+      parserOpen: true,
+      studioMode: "bulk",
+      studioSelectedIds: [],
+      studioSingleId: "",
+      studioHeaderTitle: "GÜNCEL KAMU ALIMLARI",
+      studioDateSub: new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }),
+      studioTheme: "light",
+      unsubs: []
+    };
+
+    // =========================================================================
+    // 4. ISTANBUL TIMEZONE SMART STATUS CALCULATOR
+    // =========================================================================
+    function getIstanbulTodayISO() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Istanbul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    }
+
+    function offsetIstanbulISO(days) {
+      const todayIso = getIstanbulTodayISO();
+      const [y, m, d] = todayIso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function diffDaysISO(isoA, isoB) {
+      const [y1, m1, d1] = isoA.split("-").map(Number);
+      const [y2, m2, d2] = isoB.split("-").map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t1 - t2) / 86400000);
+    }
+
+    function formatTrDateRange(startIso, endIso) {
+      if (!startIso || !endIso) return "Tarih belirtilmedi";
+      const [y1, m1, d1] = startIso.split("-").map(Number);
+      const [y2, m2, d2] = endIso.split("-").map(Number);
+      if (!y1 || !y2) return "Tarih belirtilmedi";
+      const sm = TR_MONTHS[m1 - 1];
+      const em = TR_MONTHS[m2 - 1];
+      if (m1 === m2 && y1 === y2) return `${d1} – ${d2} ${em}`;
+      return `${d1} ${sm} – ${d2} ${em}`;
+    }
+
+    function analyzePosting(p) {
+      const today = getIstanbulTodayISO();
+      const dateLabel = p.category === "Merkezi Atama" ? "Tarih:" : "Başvuru:";
+
+      if (p.dateMode === "range" && p.startDate && p.endDate) {
+        const diffStart = diffDaysISO(p.startDate, today);
+        const diffEnd = diffDaysISO(p.endDate, today);
+        let status = "BAŞLADI";
+        let key = "green";
+        let rank = 2;
+
+        if (diffStart > 0) {
+          status = "YAKINDA";
+          key = "yellow";
+          rank = 3;
+        } else if (diffEnd < 0) {
+          status = "SONA ERDİ";
+          key = "gray";
+          rank = 4;
+        } else if (diffEnd === 0) {
+          status = "SON GÜN BUGÜN";
+          key = "red";
+          rank = 0;
+        } else if (diffEnd === 1) {
+          status = "SON GÜN YARIN";
+          key = "red";
+          rank = 1;
+        }
+
+        return {
+          status,
+          key,
+          rank,
+          isUrgent: key === "red",
+          dateLabel,
+          dateText: formatTrDateRange(p.startDate, p.endDate)
+        };
+      }
+
+      return {
+        status: "YAKINDA",
+        key: "yellow",
+        rank: 3,
+        isUrgent: false,
+        dateLabel,
+        dateText: p.manualDateText || "Yakın zamanda"
+      };
+    }
+
+    // =========================================================================
+    // 5. HELPERS: ESCAPE, TOAST, MODAL, CLIPBOARD, ERROR TRANSLATOR
+    // =========================================================================
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtNum(n) {
+      return (Number(n) || 0).toLocaleString("tr-TR");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = "success") {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      document.getElementById("toast-dot").style.background =
+        type === "error" ? "#EF4444" : type === "info" ? "#F59E0B" : "#22C55E";
+      el.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2800);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, desc, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-desc").textContent = desc;
+      confirmCallback = onConfirm;
+      document.getElementById("confirm-modal").classList.add("is-visible");
+    }
+    function closeConfirm() {
+      document.getElementById("confirm-modal").classList.remove("is-visible");
+      confirmCallback = null;
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg || "Panoya kopyalandı!");
+      } catch {
+        showToast("Kopyalama başarısız oldu.", "error");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function translateFirebaseError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "E-posta adresi veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.";
+      }
+      if (code === "auth/unauthorized-domain") {
+        return "Bu alan adı Firebase'de yetkili değil. Firebase Console > Authentication > Settings > Authorized domains listesine sitenizin Vercel adresini ekleyin.";
+      }
+      if (code === "auth/popup-closed-by-user") {
+        return "Google giriş penceresi kapatıldı.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Çok fazla başarısız deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.";
+      }
+      if (code === "permission-denied") {
+        return "Firestore yazma/okuma izni reddedildi! Firebase Console > Firestore > Rules içindeki yönetici e-posta adresinin şu an giriş yaptığınız e-posta ile birebir aynı olduğunu doğrulayın.";
+      }
+      return err?.message || "Beklenmeyen bir hata oluştu.";
+    }
+
+    function showPermAlert(msg) {
+      const box = document.getElementById("perm-alert");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = "⚠️ " + msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 6. AUTHENTICATION & REAL-TIME FIRESTORE LISTENERS
+    // =========================================================================
+    function detachListeners() {
+      state.unsubs.forEach((u) => { try { u(); } catch {} });
+      state.unsubs = [];
+    }
+
+    function attachListeners() {
+      detachListeners();
+      showPermAlert("");
+
+      const u1 = onSnapshot(
+        collection(db, "postings"),
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          state.postings = list;
+
+          // Keep Studio selections valid
+          const pubIds = list.filter((p) => p.isPublished).map((p) => p.id);
+          if (state.studioSelectedIds.length === 0 && pubIds.length > 0) {
+            state.studioSelectedIds = pubIds.slice(0, 6);
+          }
+          if (!state.studioSingleId && pubIds.length > 0) {
+            state.studioSingleId = pubIds[0];
+          }
+
+          renderNavigation();
+          if (state.activeView !== "editor") {
+            renderView();
+          }
+        },
+        (err) => {
+          showPermAlert(translateFirebaseError(err));
+        }
+      );
+
+      const u2 = onSnapshot(
+        doc(db, "config", "announcement_banner"),
+        (snap) => {
+          if (snap.exists()) {
+            state.banner = { isActive: false, text: "", type: "info", linkUrl: "", ...snap.data() };
+            if (state.activeView === "settings") renderView();
+          }
+        },
+        (err) => console.error("Banner listener error:", err)
+      );
+
+      const u3 = onSnapshot(
+        doc(db, "config", "app_settings"),
+        (snap) => {
+          if (snap.exists()) {
+            state.settings = { ...state.settings, ...snap.data() };
+            if (state.activeView === "settings" || state.activeView === "studio") renderView();
+          }
+        },
+        (err) => console.error("Settings listener error:", err)
+      );
+
+      state.unsubs = [u1, u2, u3];
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      const authScreen = document.getElementById("auth-screen");
+      const adminShell = document.getElementById("admin-shell");
+
+      if (user) {
+        authScreen.classList.add("hidden");
+        adminShell.classList.remove("hidden");
+        document.getElementById("topbar-email").textContent = user.email || "Yönetici";
+        attachListeners();
+        renderNavigation();
+        renderView();
+      } else {
+        detachListeners();
+        adminShell.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+      }
+    });
+
+    // =========================================================================
+    // 7. SEED DATA (8 EXACT TURKISH POSTINGS + DEFAULT CONFIG)
+    // =========================================================================
+    function build8SeedPostings() {
+      return [
+        {
+          id: "ilan-1",
+          institution: "JANDARMA GENEL KOMUTANLIĞI",
+          title: "9.000 Uzman Erbaş",
+          totalQuota: 9000,
+          category: "Askeri/Güvenlik",
+          kpssRequired: true,
+          dateMode: "range",
+          startDate: offsetIstanbulISO(-4),
+          endDate: offsetIstanbulISO(6),
+          manualDateText: "",
+          summary: "Jandarma Genel Komutanlığı bünyesinde komando, asayiş, lojistik ve muhabere branşlarında 9.000 sözleşmeli uzman erbaş temini yapılacaktır.",
+          applyUrl: "https://vatandas.jandarma.gov.tr",
+          officialGuidePdfUrl: "https://vatandas.jandarma.gov.tr/kilavuz.pdf",
+          sourceName: "Jandarma PTS",
+          sourceUrl: "https://vatandas.jandarma.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d1", name: "Jandarma Asayiş / Komando", quota: 7500, interview: "var", kpss: "KPSS P3 / P93 / P94 ≥ 50", education: "Lise / Ön Lisans / Lisans", employmentType: "Sözleşmeli Erbaş", applyChannel: "e-Devlet / PTS", extraCondition: "Fiziki yeterlilik ve sözlü mülakat" },
+            { id: "d2", name: "Lojistik Alt Branşları", quota: 950, interview: "var", kpss: "KPSS Şartı Yok", education: "Meslek Lisesi", employmentType: "Sözleşmeli Erbaş", applyChannel: "e-Devlet / PTS", extraCondition: "Uygulamalı meslek sınavı" },
+            { id: "d3", name: "Sıhhiye & Muhabere", quota: 550, interview: "var", kpss: "KPSS P93 ≥ 60", education: "Ön Lisans", employmentType: "Sözleşmeli Erbaş", applyChannel: "e-Devlet / PTS", extraCondition: "27 yaş sınırı" }
+          ]
+        },
+        {
+          id: "ilan-2",
+          institution: "ADLİ TIP KURUMU",
+          title: "181 Personel",
+          totalQuota: 181,
+          category: "Memur",
+          kpssRequired: true,
+          dateMode: "range",
+          startDate: offsetIstanbulISO(-2),
+          endDate: offsetIstanbulISO(5),
+          manualDateText: "",
+          summary: "Adli Tıp Kurumu merkez ve taşra teşkilatına 657/4B kapsamında biyolog, kimyager, laborant ve büro personeli alınacaktır.",
+          applyUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          officialGuidePdfUrl: "https://www.atk.gov.tr",
+          sourceName: "Kariyer Kapısı",
+          sourceUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d4", name: "Laborant", quota: 52, interview: "yok", kpss: "KPSS P93 ≥ 70", education: "Ön Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "KPSS puan üstünlüğü ile atama" },
+            { id: "d5", name: "Biyolog & Kimyager", quota: 72, interview: "var", kpss: "KPSS P3 ≥ 70", education: "Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "Kontenjanın 3 katı aday çağrılır" },
+            { id: "d6", name: "Büro Personeli", quota: 57, interview: "var", kpss: "KPSS P3 ≥ 70", education: "Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "İstanbul merkez ve taşra" }
+          ]
+        },
+        {
+          id: "ilan-3",
+          institution: "TÜRASAŞ",
+          title: "100 Sürekli İşçi",
+          totalQuota: 100,
+          category: "İşçi",
+          kpssRequired: false,
+          dateMode: "range",
+          startDate: offsetIstanbulISO(-4),
+          endDate: offsetIstanbulISO(1),
+          manualDateText: "",
+          summary: "TÜRASAŞ Eskişehir, Sakarya ve Sivas bölge müdürlüklerine İŞKUR üzerinden KPSS şartı aranmaksızın 100 daimi işçi alınacaktır.",
+          applyUrl: "https://esube.iskur.gov.tr",
+          officialGuidePdfUrl: "https://www.turasas.gov.tr",
+          sourceName: "İŞKUR",
+          sourceUrl: "https://esube.iskur.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d7", name: "Kaynakçı (Oksijen / Elektrik)", quota: 40, interview: "yok", kpss: "KPSS'siz", education: "Meslek Lisesi", employmentType: "Sürekli İşçi", applyChannel: "İŞKUR e-Şube", extraCondition: "Noter kurası ile belirlenir" },
+            { id: "d8", name: "Elektrik Teknisyeni", quota: 30, interview: "var", kpss: "KPSS'siz", education: "Ortaöğretim (Lise)", employmentType: "Sürekli İşçi", applyChannel: "İŞKUR e-Şube", extraCondition: "Uygulamalı meslek sınavı" },
+            { id: "d9", name: "Torna / CNC Operatörü", quota: 30, interview: "yok", kpss: "KPSS'siz", education: "Lise / Ön Lisans", employmentType: "Sürekli İşçi", applyChannel: "İŞKUR e-Şube", extraCondition: "Eskişehir, Sakarya, Sivas" }
+          ]
+        },
+        {
+          id: "ilan-4",
+          institution: "İÇİŞLERİ BAKANLIĞI",
+          title: "1.170 Memur",
+          totalQuota: 1170,
+          category: "Memur",
+          kpssRequired: true,
+          dateMode: "range",
+          startDate: offsetIstanbulISO(3),
+          endDate: offsetIstanbulISO(8),
+          manualDateText: "",
+          summary: "İçişleri Bakanlığı 81 İl Valilikleri ve Kaymakamlıklar emrinde 1.170 sözleşmeli büro personeli ve tekniker alımı.",
+          applyUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          officialGuidePdfUrl: "https://www.icisleri.gov.tr",
+          sourceName: "Kariyer Kapısı",
+          sourceUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d10", name: "Büro Personeli", quota: 850, interview: "var", kpss: "KPSS P3 / P93 ≥ 60", education: "Lisans / Ön Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "81 İl Valilikleri" },
+            { id: "d11", name: "Tekniker & Mühendis", quota: 320, interview: "var", kpss: "KPSS P3 / P93 ≥ 65", education: "Lisans / Ön Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "4 katı aday sözlü sınava çağrılır" }
+          ]
+        },
+        {
+          id: "ilan-5",
+          institution: "SAĞLIK BAKANLIĞI",
+          title: "30.000 Memur",
+          totalQuota: 30000,
+          category: "Sağlık",
+          kpssRequired: true,
+          dateMode: "manual",
+          startDate: null,
+          endDate: null,
+          manualDateText: "Aralık ayı",
+          summary: "Sağlık Bakanlığı taşra teşkilatına ÖSYM üzerinden mülakatsız merkezi yerleştirme ile 30.000 sözleşmeli sağlık personeli alımı.",
+          applyUrl: "https://ais.osym.gov.tr",
+          officialGuidePdfUrl: "https://yhgm.saglik.gov.tr",
+          sourceName: "ÖSYM",
+          sourceUrl: "https://ais.osym.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d12", name: "Hemşire", quota: 14500, interview: "yok", kpss: "KPSS P3 / P94", education: "Lisans / Lise", employmentType: "4/B Sözleşmeli", applyChannel: "ÖSYM AİS", extraCondition: "81 İl Kontenjan, mülakatsız" },
+            { id: "d13", name: "Tıbbi Sekreter", quota: 5800, interview: "yok", kpss: "KPSS P93", education: "Ön Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "ÖSYM AİS", extraCondition: "Nitelik Kodu: 3073" },
+            { id: "d14", name: "Sağlık Teknikeri & Ebe", quota: 9700, interview: "yok", kpss: "KPSS P3 / P93", education: "Lisans / Ön Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "ÖSYM AİS", extraCondition: "30 tercih hakkı" }
+          ]
+        },
+        {
+          id: "ilan-6",
+          institution: "SAĞLIK BAKANLIĞI",
+          title: "8.000 KPSS'siz Kadrolu İşçi",
+          totalQuota: 8000,
+          category: "Sağlık",
+          kpssRequired: false,
+          dateMode: "manual",
+          startDate: null,
+          endDate: null,
+          manualDateText: "Aralık ayı",
+          summary: "Sağlık Bakanlığı hastanelerine İŞKUR üzerinden noter kurası ile KPSS şartsız ve mülakatsız 8.000 kadrolu sürekli işçi alımı.",
+          applyUrl: "https://esube.iskur.gov.tr",
+          officialGuidePdfUrl: "https://yhgm.saglik.gov.tr",
+          sourceName: "İŞKUR",
+          sourceUrl: "https://esube.iskur.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d15", name: "Temizlik Görevlisi", quota: 3850, interview: "yok", kpss: "KPSS'siz", education: "İlköğretim / Lise", employmentType: "Kadrolu İşçi", applyChannel: "İŞKUR e-Şube", extraCondition: "Noter kurası ile atama" },
+            { id: "d16", name: "Güvenlik Görevlisi (Silahsız)", quota: 2450, interview: "yok", kpss: "KPSS'siz", education: "Lise", employmentType: "Kadrolu İşçi", applyChannel: "İŞKUR e-Şube", extraCondition: "ÖGG kimlik kartı şartı" },
+            { id: "d17", name: "Klinik Destek Elemanı", quota: 1700, interview: "yok", kpss: "KPSS'siz", education: "Sağlık Meslek Lisesi", employmentType: "Kadrolu İşçi", applyChannel: "İŞKUR e-Şube", extraCondition: "İkamet edilen il şartı" }
+          ]
+        },
+        {
+          id: "ilan-7",
+          institution: "ÖSYM",
+          title: "2026/2 Merkezi Atama Tercihleri",
+          totalQuota: 2400,
+          category: "Merkezi Atama",
+          kpssRequired: true,
+          dateMode: "range",
+          startDate: offsetIstanbulISO(5),
+          endDate: offsetIstanbulISO(12),
+          manualDateText: "",
+          summary: "KPSS-2026/2 kapsamında KİT, üniversiteler ve bakanlık kadrolarına mülakatsız merkezi yerleştirme tercih işlemleri.",
+          applyUrl: "https://ais.osym.gov.tr",
+          officialGuidePdfUrl: "https://www.osym.gov.tr",
+          sourceName: "ÖSYM",
+          sourceUrl: "https://www.osym.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d18", name: "Lisans Memur / VHKİ", quota: 1150, interview: "yok", kpss: "KPSS P3", education: "Lisans", employmentType: "Kadrolu Memur", applyChannel: "ÖSYM AİS", extraCondition: "4001 ve branş kodları" },
+            { id: "d19", name: "Ön Lisans Tekniker / Memur", quota: 820, interview: "yok", kpss: "KPSS P93", education: "Ön Lisans", employmentType: "Kadrolu Memur", applyChannel: "ÖSYM AİS", extraCondition: "3001 ve teknik kodlar" },
+            { id: "d20", name: "Ortaöğretim Teknisyen", quota: 430, interview: "yok", kpss: "KPSS P94", education: "Ortaöğretim (Lise)", employmentType: "Kadrolu Memur", applyChannel: "ÖSYM AİS", extraCondition: "30 tercih hakkı" }
+          ]
+        },
+        {
+          id: "ilan-8",
+          institution: "DOĞA KORUMA VE MİLLİ PARKLAR",
+          title: "500 Personel",
+          totalQuota: 500,
+          category: "Memur",
+          kpssRequired: true,
+          dateMode: "manual",
+          startDate: null,
+          endDate: null,
+          manualDateText: "Yakın zamanda",
+          summary: "Tarım ve Orman Bakanlığı DKMP Genel Müdürlüğü taşra birimlerine 500 sözleşmeli personel alımı.",
+          applyUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          officialGuidePdfUrl: "",
+          sourceName: "Kariyer Kapısı",
+          sourceUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "d21", name: "Orman Muhafaza Memuru", quota: 250, interview: "var", kpss: "KPSS P93 ≥ 60", education: "Ön Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "Uygulamalı arazi sınavı" },
+            { id: "d22", name: "Mühendis & Büro Personeli", quota: 250, interview: "yok", kpss: "KPSS P3 ≥ 65", education: "Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "KPSS puan sıralaması" }
+          ]
+        }
+      ];
+    }
+
+    async function seedInitialDataToFirestore() {
+      try {
+        const batch = writeBatch(db);
+        const items = build8SeedPostings();
+
+        items.forEach((item) => {
+          const ref = doc(db, "postings", item.id);
+          batch.set(ref, {
+            ...item,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        batch.set(doc(db, "config", "announcement_banner"), {
+          isActive: true,
+          text: "2026/2 Merkezi Atama ve Sağlık Bakanlığı alım detayları güncellendi!",
+          type: "info",
+          linkUrl: ""
+        });
+
+        batch.set(doc(db, "config", "app_settings"), {
+          siteName: state.settings.siteName || "Kamu Alım Takip",
+          siteUrl: state.settings.siteUrl || "https://kamu-alim-site.vercel.app",
+          whatsappChannelUrl: state.settings.whatsappChannelUrl || "https://whatsapp.com/channel/kamualimtakip",
+          instagramHandle: state.settings.instagramHandle || "@kamualimtakip",
+          requireAuthForPdf: Boolean(state.settings.requireAuthForPdf)
+        });
+
+        await batch.commit();
+        showToast("8 örnek ilan ve varsayılan ayarlar Firestore'a yüklendi!");
+      } catch (err) {
+        showPermAlert(translateFirebaseError(err));
+        showToast("Yükleme hatası: " + (err.code || err.message), "error");
+      }
+    }
+
+    // =========================================================================
+    // 8. SHARED PREVIEW COMPONENTS
+    // =========================================================================
+    function buildUserCardHtml(p) {
+      const m = analyzePosting(p);
+      return `
+        <div class="u-card st-${m.key}">
+          <div class="u-top">
+            <span class="u-inst">${esc(p.institution || "KURUM ADI")}</span>
+            <span class="u-badge st-${m.key}">${esc(m.status)}</span>
+          </div>
+          <div class="u-title">${esc(p.title || "İlan Başlığı")}</div>
+          <div class="u-date">${esc(m.dateLabel)} <strong>${esc(m.dateText)}</strong></div>
+        </div>
+      `;
+    }
+
+    function buildDepartmentPreviewHtml(dep, statusKey) {
+      if (!dep) {
+        return `<div class="u-card st-${statusKey || "green"}" style="text-align:center; color:#64748B; font-size:12px;">Henüz bölüm eklenmedi.</div>`;
+      }
+      const isVar = dep.interview === "var";
+      const firstBubble = isVar
+        ? `<span class="bubble b-int-yes"><span class="b-circle">${ICONS.intYes}</span><span>Sözlü Mülakat Var</span></span>`
+        : `<span class="bubble b-int-no"><span class="b-circle">${ICONS.intNo}</span><span>Sözlü Mülakat Yok</span></span>`;
+
+      return `
+        <div class="u-card st-${statusKey || "green"}">
+          <div class="u-top">
+            <span class="u-inst" style="font-size:10px;">BAŞVURU BÖLÜMÜ ÖNİZLEME</span>
+            <span class="u-badge st-${statusKey || "green"}">${fmtNum(dep.quota)} Kadro</span>
+          </div>
+          <div class="u-title" style="font-size:15.5px;">${esc(dep.name || "Bölüm Adı")}</div>
+          <div class="bubbles-wrap">
+            ${firstBubble}
+            ${dep.kpss ? `<span class="bubble b-kpss"><span class="b-circle">${ICONS.kpss}</span><span>${esc(dep.kpss)}</span></span>` : ""}
+            ${dep.education ? `<span class="bubble b-edu"><span class="b-circle">${ICONS.edu}</span><span>${esc(dep.education)}</span></span>` : ""}
+            ${dep.employmentType ? `<span class="bubble b-emp"><span class="b-circle">${ICONS.emp}</span><span>${esc(dep.employmentType)}</span></span>` : ""}
+            ${dep.applyChannel ? `<span class="bubble b-chan"><span class="b-circle">${ICONS.chan}</span><span>${esc(dep.applyChannel)}</span></span>` : ""}
+            ${dep.extraCondition ? `<span class="bubble b-extra"><span class="b-circle">${ICONS.extra}</span><span>${esc(dep.extraCondition)}</span></span>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION & VIEW ROUTER
+    // =========================================================================
+    function renderNavigation() {
+      const pendingCount = state.postings.filter((p) => p.reviewStatus === "pending_review").length;
+      const items = [
+        { id: "dashboard", short: "Özet", full: "Özet Paneli", icon: ICONS.dashboard },
+        { id: "listings", short: "İlanlar", full: "İlan Yönetimi", icon: ICONS.listings },
+        { id: "queue", short: "Onay", full: "Onay Bekleyenler", icon: ICONS.queue, badge: pendingCount },
+        { id: "studio", short: "Stüdyo", full: "Sosyal Medya Stüdyosu", icon: ICONS.studio },
+        { id: "settings", short: "Ayarlar", full: "Ayarlar & Duyuru", icon: ICONS.settings }
+      ];
+
+      document.getElementById("sidebar-nav").innerHTML = items.map((it) => {
+        const active = state.activeView === it.id || (state.activeView === "editor" && it.id === "listings");
+        return `
+          <button type="button" class="side-btn ${active ? "is-active" : ""}" data-nav="${it.id}">
+            <span class="side-btn-left">${it.icon}<span>${it.full}</span></span>
+            ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("mobile-nav").innerHTML = items.map((it) => {
+        const active = state.activeView === it.id || (state.activeView === "editor" && it.id === "listings");
+        return `
+          <button type="button" class="mob-btn ${active ? "is-active" : ""}" data-nav="${it.id}">
+            ${it.icon}
+            <span>${it.short}</span>
+            ${it.badge ? `<span class="mob-badge">${it.badge}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeView = btn.getAttribute("data-nav");
+          renderNavigation();
+          renderView();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderView() {
+      const titles = {
+        dashboard: "Özet Paneli",
+        listings: "İlan Yönetimi",
+        queue: "Onay Bekleyenler (Bot Kuyruğu)",
+        editor: state.editingDraft?._isNew ? "Yeni İlan Ekle" : "İlanı Düzenle",
+        studio: "Sosyal Medya Stüdyosu (9:16)",
+        settings: "Ayarlar & Duyuru Bandı"
+      };
+      document.getElementById("topbar-title").textContent = titles[state.activeView] || "Admin Paneli";
+
+      const mount = document.getElementById("view-mount");
+      if (state.activeView === "dashboard") renderDashboard(mount);
+      else if (state.activeView === "listings") renderListings(mount);
+      else if (state.activeView === "queue") renderBotQueue(mount);
+      else if (state.activeView === "editor") renderEditor(mount);
+      else if (state.activeView === "studio") renderStudio(mount);
+      else if (state.activeView === "settings") renderSettings(mount);
+    }
+
+    // =========================================================================
+    // 10. VIEW 1: ÖZET (DASHBOARD)
+    // =========================================================================
+    function renderDashboard(el) {
+      const all = state.postings;
+      const pub = all.filter((p) => p.isPublished && p.reviewStatus === "published");
+      const pending = all.filter((p) => p.reviewStatus === "pending_review");
+      const urgent = pub.filter((p) => analyzePosting(p).isUrgent);
+      const upcoming = pub.filter((p) => analyzePosting(p).status === "YAKINDA");
+      const drafts = all.filter((p) => p.reviewStatus === "draft" || (!p.isPublished && p.reviewStatus !== "pending_review"));
+
+      el.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Toplam İlan</div><div class="kpi-val">${all.length}</div></div>
+          <div class="kpi-card" style="border-bottom-color:#16A34A;"><div class="kpi-label">Yayında</div><div class="kpi-val" style="color:#16A34A;">${pub.length}</div></div>
+          <div class="kpi-card" style="border-bottom-color:#2563EB;"><div class="kpi-label">Onay Bekleyen</div><div class="kpi-val" style="color:#2563EB;">${pending.length}</div></div>
+          <div class="kpi-card" style="border-bottom-color:#DC2626;"><div class="kpi-label">Acil (Son Gün)</div><div class="kpi-val" style="color:#DC2626;">${urgent.length}</div></div>
+          <div class="kpi-card" style="border-bottom-color:#EAB308;"><div class="kpi-label">Yakında</div><div class="kpi-val" style="color:#B45309;">${upcoming.length}</div></div>
+          <div class="kpi-card" style="border-bottom-color:#64748B;"><div class="kpi-label">Taslak</div><div class="kpi-val" style="color:#64748B;">${drafts.length}</div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:18px; border:1.5px solid #A7F3D0; background:linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+            <div>
+              <h3 style="font-size:15px; font-weight:800; color:#166534;">🚀 Başlangıç Kurulumu (Tek Tıkla Veritabanını Doldur)</h3>
+              <p style="font-size:12.5px; color:#334155; margin-top:4px; line-height:1.45;">
+                Firestore veritabanınız henüz boşsa, 8 gerçekçi örnek kamu ilanını (bölümleri ve mülakat baloncuklarıyla) ve varsayılan site ayarlarını tek tıkla yükleyin.
+              </p>
+            </div>
+            <button id="btn-seed-firestore" type="button" class="btn btn-primary" style="padding:11px 16px;">
+              8 Örnek İlanı &amp; Varsayılan Ayarları Firestore'a Yükle
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <button id="qa-new" type="button" class="panel" style="text-align:left; cursor:pointer; display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; border-radius:12px; background:#ECFDF5; color:#16A34A; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800;">+</div>
+            <div><div style="font-size:14px; font-weight:800;">Yeni İlan Ekle</div><div style="font-size:11.5px; color:#64748B; margin-top:2px;">Metin ayrıştırıcı &amp; canlı önizleme</div></div>
+          </button>
+
+          <button id="qa-queue" type="button" class="panel" style="text-align:left; cursor:pointer; display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; border-radius:12px; background:#EFF6FF; color:#2563EB; display:flex; align-items:center; justify-content:center;">${ICONS.queue}</div>
+            <div><div style="font-size:14px; font-weight:800;">Onay Kuyruğuna Git</div><div style="font-size:11.5px; color:#64748B; margin-top:2px;">${pending.length} ilan onay bekliyor</div></div>
+          </button>
+
+          <button id="qa-studio" type="button" class="panel" style="text-align:left; cursor:pointer; display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; border-radius:12px; background:#FDF2F8; color:#DB2777; display:flex; align-items:center; justify-content:center;">${ICONS.studio}</div>
+            <div><div style="font-size:14px; font-weight:800;">Sosyal Medya Stüdyosu</div><div style="font-size:11.5px; color:#64748B; margin-top:2px;">1080×1920 PNG &amp; WhatsApp metni</div></div>
+          </button>
+        </div>
+      `;
+
+      document.getElementById("btn-seed-firestore").addEventListener("click", () => {
+        openConfirm(
+          "8 Örnek İlanı Firestore'a Yükle",
+          "Jandarma, Adli Tıp, TÜRASAŞ (Son Gün Yarın), İçişleri, Sağlık Bakanlığı, ÖSYM ve DKMP örnek ilanları ile varsayılan ayarlar Firestore'a yazılacaktır. Devam edilsin mi?",
+          seedInitialDataToFirestore
+        );
+      });
+      document.getElementById("qa-new").addEventListener("click", () => openEditor(null));
+      document.getElementById("qa-queue").addEventListener("click", () => { state.activeView = "queue"; renderNavigation(); renderView(); });
+      document.getElementById("qa-studio").addEventListener("click", () => { state.activeView = "studio"; renderNavigation(); renderView(); });
+    }
+
+    // =========================================================================
+    // 11. VIEW 2: İLANLAR (MANAGE POSTINGS)
+    // =========================================================================
+    function renderListings(el) {
+      const filters = ["Tümü", "Yayında", "Acil", "Yakında", "Taslak", "Sona Erdi"];
+      const q = state.searchQuery.trim().toLocaleLowerCase("tr-TR");
+
+      const list = state.postings.filter((p) => {
+        if (p.reviewStatus === "pending_review") return false;
+        const m = analyzePosting(p);
+        if (state.listFilter === "Yayında" && !p.isPublished) return false;
+        if (state.listFilter === "Acil" && (!p.isPublished || !m.isUrgent)) return false;
+        if (state.listFilter === "Yakında" && (!p.isPublished || m.status !== "YAKINDA")) return false;
+        if (state.listFilter === "Taslak" && p.isPublished) return false;
+        if (state.listFilter === "Sona Erdi" && m.status !== "SONA ERDİ") return false;
+        if (q) {
+          const hay = `${p.institution} ${p.title} ${p.category}`.toLocaleLowerCase("tr-TR");
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => analyzePosting(a).rank - analyzePosting(b).rank);
+
+      el.innerHTML = `
+        <div class="panel" style="margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <input id="lst-search" type="text" class="input" style="flex:1; min-width:200px;" value="${esc(state.searchQuery)}" placeholder="Kurum, başlık veya kategori ara..." />
+            <button id="lst-new" type="button" class="btn btn-primary">+ Yeni İlan</button>
+          </div>
+          <div class="chips-row">
+            ${filters.map((f) => `<button type="button" class="chip ${state.listFilter === f ? "is-active" : ""}" data-lf="${f}">${f}</button>`).join("")}
+          </div>
+        </div>
+
+        ${list.length === 0
+          ? `<div class="panel" style="text-align:center; padding:36px 18px; color:#64748B; font-size:13px; font-weight:700;">Bu filtrede ilan bulunamadı.</div>`
+          : `<div style="display:flex; flex-direction:column; gap:10px;">
+              ${list.map((p) => {
+                const m = analyzePosting(p);
+                return `
+                  <div class="u-card st-${m.key}" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="min-width:220px; flex:1;">
+                      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span class="u-inst">${esc(p.institution)}</span>
+                        <span class="u-badge st-${m.key}">${esc(m.status)}</span>
+                        ${!p.isPublished ? `<span class="u-badge st-gray">TASLAK</span>` : ""}
+                      </div>
+                      <div class="u-title" style="font-size:16px;">${esc(p.title)}</div>
+                      <div class="u-date" style="font-size:12px;">${esc(m.dateLabel)} <strong>${esc(m.dateText)}</strong> · ${(p.departments || []).length} Bölüm · ${esc(p.category)}</div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                      <button type="button" class="btn btn-secondary btn-sm" data-act="toggle" data-id="${esc(p.id)}">${p.isPublished ? "✓ Yayında" : "Taslak"}</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-act="edit" data-id="${esc(p.id)}">Düzenle</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-act="dup" data-id="${esc(p.id)}">Kopyala</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-act="del" data-id="${esc(p.id)}">Sil</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`}
+      `;
+
+      const sInp = document.getElementById("lst-search");
+      sInp.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderListings(el);
+        const ref = document.getElementById("lst-search");
+        if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
+      });
+      document.getElementById("lst-new").addEventListener("click", () => openEditor(null));
+      el.querySelectorAll("[data-lf]").forEach((b) => {
+        b.addEventListener("click", () => { state.listFilter = b.getAttribute("data-lf"); renderListings(el); });
+      });
+
+      el.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const act = btn.getAttribute("data-act");
+          const id = btn.getAttribute("data-id");
+          const item = state.postings.find((x) => x.id === id);
+          if (!item) return;
+
+          if (act === "edit") {
+            openEditor(id);
+          } else if (act === "toggle") {
+            const nextPub = !item.isPublished;
+            try {
+              await updateDoc(doc(db, "postings", id), {
+                isPublished: nextPub,
+                reviewStatus: nextPub ? "published" : "draft",
+                updatedAt: serverTimestamp()
+              });
+              showToast(nextPub ? "İlan yayına alındı!" : "İlan taslağa çekildi.");
+            } catch (err) {
+              showToast(translateFirebaseError(err), "error");
+            }
+          } else if (act === "dup") {
+            const newId = "ilan-" + Date.now();
+            const copy = JSON.parse(JSON.stringify(item));
+            copy.id = newId;
+            copy.title = item.title + " (Kopya)";
+            copy.isPublished = false;
+            copy.reviewStatus = "draft";
+            try {
+              await setDoc(doc(db, "postings", newId), {
+                ...copy,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+              });
+              showToast("İlan taslak olarak kopyalandı.");
+            } catch (err) {
+              showToast(translateFirebaseError(err), "error");
+            }
+          } else if (act === "del") {
+            openConfirm("İlanı Firestore'dan Sil", `"${item.institution} — ${item.title}" ilanını kalıcı olarak silmek istiyor musunuz?`, async () => {
+              try {
+                await deleteDoc(doc(db, "postings", id));
+                showToast("İlan silindi.");
+              } catch (err) {
+                showToast(translateFirebaseError(err), "error");
+              }
+            });
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 12. VIEW 3: ONAY BEKLEYENLER (BOT QUEUE)
+    // =========================================================================
+    function renderBotQueue(el) {
+      const pending = state.postings.filter((p) => p.reviewStatus === "pending_review");
+
+      el.innerHTML = `
+        <div class="panel" style="margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:800;">Onay Bekleyenler (Bot Kuyruğu)</h3>
+            <p style="font-size:12.5px; color:#64748B; margin-top:3px;">Otomatik tarama botunun Firestore'a <code>pending_review</code> olarak gönderdiği ilanları buradan onaylayıp yayınlayın.</p>
+          </div>
+          <button id="btn-bot-test" type="button" class="btn btn-blue">🤖 Örnek Bot İlanı Gönder (Test)</button>
+        </div>
+
+        ${pending.length === 0
+          ? `<div class="panel" style="text-align:center; padding:40px 18px;">
+              <div style="font-size:15px; font-weight:800;">Onay bekleyen ilan yok</div>
+              <p style="font-size:12.5px; color:#64748B; margin-top:6px;">Akışı canlı test etmek için yukarıdaki test butonuna basabilirsiniz.</p>
+            </div>`
+          : `<div style="display:flex; flex-direction:column; gap:14px;">
+              ${pending.map((p) => {
+                const m = analyzePosting(p);
+                return `
+                  <div class="panel" style="border-left:5px solid #2563EB;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                      <span style="padding:3px 9px; border-radius:999px; background:#EFF6FF; color:#2563EB; font-size:10.5px; font-weight:800;">Kaynak: ${esc(p.sourceName || "Bot")}</span>
+                      <span class="u-badge st-${m.key}">${esc(m.status)}</span>
+                    </div>
+                    <div class="u-inst">${esc(p.institution)}</div>
+                    <div class="u-title" style="font-size:18px;">${esc(p.title)}</div>
+                    <div class="u-date">${esc(m.dateLabel)} <strong>${esc(m.dateText)}</strong></div>
+                    <p style="font-size:12.5px; color:#334155; margin-top:8px; line-height:1.45;">${esc(p.summary)}</p>
+                    <div class="bubbles-wrap">
+                      ${(p.departments || []).map((d) => {
+                        const isVar = d.interview === "var";
+                        return `<span class="bubble ${isVar ? "b-int-yes" : "b-int-no"}"><span class="b-circle">${isVar ? ICONS.intYes : ICONS.intNo}</span><span>${esc(d.name)} (${fmtNum(d.quota)}) · ${isVar ? "Mülakat Var" : "Mülakat Yok"}</span></span>`;
+                      }).join("")}
+                    </div>
+                    <div style="margin-top:14px; padding-top:12px; border-top:1px solid #E2E8F0; display:flex; flex-wrap:wrap; gap:8px;">
+                      <button type="button" class="btn btn-primary" data-qact="approve" data-id="${esc(p.id)}">✓ Onayla ve Yayınla</button>
+                      <button type="button" class="btn btn-secondary" data-qact="edit" data-id="${esc(p.id)}">Düzenle</button>
+                      <button type="button" class="btn btn-danger" data-qact="reject" data-id="${esc(p.id)}">Reddet / Sil</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`}
+      `;
+
+      document.getElementById("btn-bot-test").addEventListener("click", async () => {
+        const id = "bot-" + Date.now();
+        try {
+          await setDoc(doc(db, "postings", id), {
+            id,
+            institution: "GENÇLİK VE SPOR BAKANLIĞI",
+            title: "1.450 Yurt Yönetim Personeli",
+            totalQuota: 1450,
+            category: "Memur",
+            kpssRequired: true,
+            dateMode: "range",
+            startDate: offsetIstanbulISO(1),
+            endDate: offsetIstanbulISO(9),
+            manualDateText: "",
+            summary: "Gençlik ve Spor Bakanlığı taşra teşkilatı yurt müdürlüklerinde görevlendirilmek üzere 1.450 sözleşmeli yurt yönetim personeli alınacaktır.",
+            applyUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+            officialGuidePdfUrl: "",
+            sourceName: "Resmî Gazete",
+            sourceUrl: "https://www.resmigazete.gov.tr",
+            reviewStatus: "pending_review",
+            isPublished: false,
+            departments: [
+              { id: "bd1", name: "Yurt Yönetim Personeli (Kadın)", quota: 750, interview: "var", kpss: "KPSS P3 ≥ 60", education: "Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "81 İl Yurt Müdürlükleri" },
+              { id: "bd2", name: "Yurt Yönetim Personeli (Erkek)", quota: 700, interview: "yok", kpss: "KPSS P3 ≥ 60", education: "Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "KPSS puan sıralaması" }
+            ],
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          showToast("Örnek bot ilanı Firestore onay kuyruğuna eklendi!", "info");
+        } catch (err) {
+          showToast(translateFirebaseError(err), "error");
+        }
+      });
+
+      el.querySelectorAll("[data-qact]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const act = btn.getAttribute("data-qact");
+          const id = btn.getAttribute("data-id");
+          const item = state.postings.find((x) => x.id === id);
+          if (!item) return;
+
+          if (act === "approve") {
+            try {
+              await updateDoc(doc(db, "postings", id), {
+                reviewStatus: "published",
+                isPublished: true,
+                updatedAt: serverTimestamp()
+              });
+              showToast("İlan onaylandı ve canlı yayına alındı!");
+            } catch (err) {
+              showToast(translateFirebaseError(err), "error");
+            }
+          } else if (act === "edit") {
+            openEditor(id);
+          } else if (act === "reject") {
+            openConfirm("Bot İlanını Reddet", `"${item.institution} — ${item.title}" kaydını silmek istiyor musunuz?`, async () => {
+              try {
+                await deleteDoc(doc(db, "postings", id));
+                showToast("Bot kaydı silindi.");
+              } catch (err) {
+                showToast(translateFirebaseError(err), "error");
+              }
+            });
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 13. VIEW 4: SPLIT-SCREEN EDITOR + SMART TURKISH NLP PARSER
+    // =========================================================================
+    function parseTurkishAnnouncement(rawText) {
+      const text = String(rawText || "").trim();
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return null;
+
+      const institution = lines[0].toLocaleUpperCase("tr-TR").slice(0, 64);
+      const title = lines[1] || "Kamu Personel Alımı";
+      const lower = text.toLocaleLowerCase("tr-TR");
+
+      const qm = text.match(/(\d{1,3}(?:\.\d{3})+|\d{2,5})\s*(?:kişi|personel|memur|işçi|kadro|uzman|sözleşmeli)/i);
+      const totalQuota = qm ? Number(qm[1].replace(/\./g, "")) : 100;
+
+      const noInt = /mülakat\s*(?:yok|yapılmayacak|uygulanmayacak)|mülakatsız|kpss\s*puan\s*üstünlüğü/.test(lower);
+      const hasInt = !noInt && /sözlü\s*sınav|sözlü\s*mülakat|mülakat\s*ile|mülakat\s*yapılacak/.test(lower);
+      const interviewVal = hasInt ? "var" : "yok";
+
+      const kpssNone = /kpss['’]?siz|kpss\s*şartı\s*(?:yok|aranmamaktadır|aranmaksızın)/.test(lower);
+      const kpssRequired = !kpssNone;
+      const kpssText = kpssRequired ? "KPSS P3 / P93 ≥ 60" : "KPSS'siz";
+
+      const channel = /işkur/.test(lower) ? "İŞKUR e-Şube" : /ösym/.test(lower) ? "ÖSYM AİS" : "Kariyer Kapısı";
+      const category = /sağlık|hemşire|ebe/.test(lower) ? "Sağlık"
+        : /işçi|işkur/.test(lower) ? "İşçi"
+        : /jandarma|asker|polis/.test(lower) ? "Askeri/Güvenlik"
+        : /ösym|merkezi/.test(lower) ? "Merkezi Atama" : "Memur";
+
+      let dateMode = "manual";
+      let manualDateText = "Yakın zamanda";
+      let startDate = null;
+      let endDate = null;
+
+      const rm = text.match(/(\d{1,2})\s*(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)(?:\s*(\d{4}))?\s*[-–]\s*(\d{1,2})\s*(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)(?:\s*(\d{4}))?/i);
+      if (rm) {
+        const yNow = new Date().getFullYear();
+        const m1 = TR_MONTHS.findIndex((m) => m.toLocaleLowerCase("tr-TR") === rm[2].toLocaleLowerCase("tr-TR"));
+        const m2 = TR_MONTHS.findIndex((m) => m.toLocaleLowerCase("tr-TR") === rm[5].toLocaleLowerCase("tr-TR"));
+        if (m1 !== -1 && m2 !== -1) {
+          dateMode = "range";
+          startDate = `${rm[3] || yNow}-${String(m1 + 1).padStart(2, "0")}-${String(rm[1]).padStart(2, "0")}`;
+          endDate = `${rm[6] || yNow}-${String(m2 + 1).padStart(2, "0")}-${String(rm[4]).padStart(2, "0")}`;
+          manualDateText = "";
+        }
+      } else {
+        const sm = text.match(/(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\s*ayı/i);
+        if (sm) manualDateText = sm[0];
+      }
+
+      const departments = [];
+      lines.forEach((ln, idx) => {
+        if (/^[-•*]/.test(ln) || (/:\s*\d+/.test(ln) && idx >= 2)) {
+          const clean = ln.replace(/^[-•*]\s*/, "");
+          const dq = clean.match(/(\d{1,3}(?:\.\d{3})*|\d+)\s*(?:kişi|kadro|adet)?/i);
+          const quota = dq ? Number(dq[1].replace(/\./g, "")) : 50;
+          const name = clean.split(":")[0].replace(/\([^)]*\)/g, "").trim();
+          const edu = /lisans/i.test(clean) && !/ön\s*lisans/i.test(clean) ? "Lisans"
+            : /ön\s*lisans/i.test(clean) ? "Ön Lisans"
+            : /meslek\s*lise/i.test(clean) ? "Meslek Lisesi" : "Lise / Ön Lisans";
+          if (name) {
+            departments.push({
+              id: `dep-${Date.now()}-${idx}`,
+              name,
+              quota,
+              interview: interviewVal,
+              kpss: kpssText,
+              education: edu,
+              employmentType: category === "İşçi" ? "Sürekli İşçi" : "4/B Sözleşmeli",
+              applyChannel: channel,
+              extraCondition: interviewVal === "var" ? "Sözlü mülakat uygulanır" : "Puan / kura sıralaması"
+            });
+          }
+        }
+      });
+
+      if (departments.length === 0) {
+        departments.push({
+          id: `dep-${Date.now()}`,
+          name: "Genel Kadro",
+          quota: totalQuota,
+          interview: interviewVal,
+          kpss: kpssText,
+          education: "Lise / Ön Lisans / Lisans",
+          employmentType: category === "İşçi" ? "Sürekli İşçi" : "4/B Sözleşmeli",
+          applyChannel: channel,
+          extraCondition: "Resmi kılavuz şartları geçerlidir"
+        });
+      }
+
+      return {
+        institution,
+        title,
+        totalQuota,
+        category,
+        kpssRequired,
+        dateMode,
+        startDate,
+        endDate,
+        manualDateText,
+        summary: lines.slice(2, 4).join(" ").slice(0, 260),
+        applyUrl: channel === "İŞKUR e-Şube" ? "https://esube.iskur.gov.tr" : channel === "ÖSYM AİS" ? "https://ais.osym.gov.tr" : "https://isealimkariyerkapisi.cbiko.gov.tr",
+        departments
+      };
+    }
+
+    function openEditor(id) {
+      if (id) {
+        const found = state.postings.find((p) => p.id === id);
+        if (!found) return;
+        state.editingDraft = JSON.parse(JSON.stringify(found));
+        state.editingDraft._isNew = false;
+      } else {
+        state.editingDraft = {
+          _isNew: true,
+          id: "ilan-" + Date.now(),
+          institution: "",
+          title: "",
+          totalQuota: 100,
+          category: "Memur",
+          kpssRequired: true,
+          dateMode: "range",
+          startDate: offsetIstanbulISO(0),
+          endDate: offsetIstanbulISO(7),
+          manualDateText: "",
+          summary: "",
+          applyUrl: "https://isealimkariyerkapisi.cbiko.gov.tr",
+          officialGuidePdfUrl: "",
+          sourceName: "Kariyer Kapısı",
+          sourceUrl: "",
+          reviewStatus: "published",
+          isPublished: true,
+          departments: [
+            { id: "dep-" + Date.now(), name: "Büro Personeli", quota: 100, interview: "yok", kpss: "KPSS P3 / P93 ≥ 65", education: "Ön Lisans / Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "Mülakatsız puan sıralaması" }
+          ]
+        };
+      }
+      state.activeView = "editor";
+      renderNavigation();
+      renderView();
+    }
+
+    function renderEditor(el) {
+      const d = state.editingDraft;
+      if (!d) { state.activeView = "listings"; renderView(); return; }
+
+      el.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <button type="button" id="ed-back" class="btn btn-secondary">← İlan Listesine Dön</button>
+          <span style="font-size:12px; font-weight:700; color:#64748B;">${d._isNew ? "Yeni İlan Oluşturuluyor" : "Düzenleme Modu"}</span>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px; border:1.5px solid #A7F3D0;">
+          <div id="parser-toggle" style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:#16A34A;">✨ Akıllı Metin Ayrıştırıcı (Yapıştır → Otomatik Doldur)</div>
+              <div style="font-size:11.5px; color:#64748B; margin-top:2px;">Resmî Gazete, Kariyer Kapısı veya İŞKUR ham ilan metnini yapıştırın; kurum, tarih, mülakat ve bölümler otomatik dolsun.</div>
+            </div>
+            <span style="font-size:12px; font-weight:800; color:#64748B;">${state.parserOpen ? "Gizle ▲" : "Aç ▼"}</span>
+          </div>
+          <div style="margin-top:12px; display:${state.parserOpen ? "block" : "none"};">
+            <textarea id="parser-input" rows="4" class="textarea" placeholder="İlan metnini buraya yapıştırın..."></textarea>
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="btn-run-parse" class="btn btn-primary" style="margin-left:auto;">Metni Ayrıştır ve Doldur</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="grid-2">
+              <div class="field"><label>Kurum Adı *</label><input id="ef-inst" class="input" value="${esc(d.institution)}" placeholder="SAĞLIK BAKANLIĞI" style="text-transform:uppercase; font-weight:700;" /></div>
+              <div class="field"><label>İlan Başlığı *</label><input id="ef-title" class="input" value="${esc(d.title)}" placeholder="30.000 Memur" style="font-weight:700;" /></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Toplam Kontenjan</label><input id="ef-quota" type="number" class="input" value="${esc(d.totalQuota)}" /></div>
+              <div class="field"><label>Kategori</label><select id="ef-cat" class="select">${CATEGORIES.map((c) => `<option value="${c}" ${d.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Kaynak Adı</label><input id="ef-src" class="input" value="${esc(d.sourceName)}" placeholder="Kariyer Kapısı / Resmî Gazete" /></div>
+              <label class="switch-row" style="margin-top:18px;"><span>KPSS Şartı Var</span><input id="ef-kpss" type="checkbox" ${d.kpssRequired ? "checked" : ""} /></label>
+            </div>
+
+            <div style="padding:12px; border-radius:12px; background:#F8FAFC; border:1px solid #E2E8F0; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="font-size:12px; font-weight:800;">Tarih Modu</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" id="dm-range" class="chip ${d.dateMode === "range" ? "is-active" : ""}">Takvim Aralığı</button>
+                  <button type="button" id="dm-manual" class="chip ${d.dateMode === "manual" ? "is-active" : ""}">Manuel Metin</button>
+                </div>
+              </div>
+              ${d.dateMode === "range"
+                ? `<div class="grid-2">
+                    <div class="field"><label>Başlangıç Tarihi</label><input id="ef-start" type="date" class="input" value="${esc(d.startDate || "")}" /></div>
+                    <div class="field"><label>Bitiş Tarihi</label><input id="ef-end" type="date" class="input" value="${esc(d.endDate || "")}" /></div>
+                  </div>`
+                : `<div class="field"><label>Manuel Tarih Metni</label><input id="ef-manual" class="input" value="${esc(d.manualDateText || "")}" placeholder="Aralık ayı, Yakın zamanda" /></div>`}
+            </div>
+
+            <div class="field"><label>İlan Özeti</label><textarea id="ef-sum" rows="2" class="textarea" placeholder="Kısa özet bilgi...">${esc(d.summary)}</textarea></div>
+
+            <div class="grid-2">
+              <div class="field"><label>Resmi Başvuru Linki</label><input id="ef-url" type="url" class="input" value="${esc(d.applyUrl)}" placeholder="https://..." /></div>
+              <div class="field"><label>Resmi Kılavuz PDF Linki</label><input id="ef-pdf" type="url" class="input" value="${esc(d.officialGuidePdfUrl)}" placeholder="https://.../kilavuz.pdf" /></div>
+            </div>
+
+            <div style="border-top:1px solid #E2E8F0; padding-top:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-size:13px; font-weight:800;">Başvuru Bölümleri (${(d.departments || []).length})</span>
+                <button type="button" id="btn-add-dep" class="btn btn-secondary btn-sm" style="color:#16A34A;">+ Bölüm Ekle</button>
+              </div>
+              <div id="dep-editor-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid #E2E8F0;">
+              <button type="button" id="btn-save-draft" class="btn btn-secondary">Taslak Olarak Kaydet</button>
+              <button type="button" id="btn-save-publish" class="btn btn-primary">Canlı Yayınla (Firestore)</button>
+            </div>
+          </div>
+
+          <div class="sticky-preview" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="panel">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:#64748B;">1. Ana Liste Kartı Önizleme</span>
+                <span style="font-size:10.5px; font-weight:800; color:#16A34A;">Canlı</span>
+              </div>
+              <div id="live-card-box">${buildUserCardHtml(d)}</div>
+            </div>
+
+            <div class="panel">
+              <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#64748B; margin-bottom:10px;">2. Bölüm &amp; Baloncuklar Önizleme (İlk Bölüm)</div>
+              <div id="live-dep-box">${buildDepartmentPreviewHtml((d.departments || [])[0], analyzePosting(d).key)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      function refreshPreviews() {
+        const m = analyzePosting(d);
+        document.getElementById("live-card-box").innerHTML = buildUserCardHtml(d);
+        document.getElementById("live-dep-box").innerHTML = buildDepartmentPreviewHtml((d.departments || [])[0], m.key);
+      }
+
+      function renderDepList() {
+        const wrap = document.getElementById("dep-editor-list");
+        wrap.innerHTML = (d.departments || []).map((dep, idx) => `
+          <div style="padding:12px; border-radius:12px; background:#F8FAFC; border:1px solid #E2E8F0; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <span style="font-size:11.5px; font-weight:800; color:#64748B;">Bölüm #${idx + 1}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <div class="radio-toggle">
+                  <button type="button" data-dint="${idx}" data-val="yok" class="${dep.interview !== "var" ? "active-no" : ""}">Sözlü Mülakat Yok</button>
+                  <button type="button" data-dint="${idx}" data-val="var" class="${dep.interview === "var" ? "active-yes" : ""}">Sözlü Mülakat Var</button>
+                </div>
+                ${idx > 0 ? `<button type="button" data-dmove="${idx}" data-dir="-1" class="btn btn-secondary btn-sm" style="padding:3px 7px;">↑</button>` : ""}
+                ${idx < d.departments.length - 1 ? `<button type="button" data-dmove="${idx}" data-dir="1" class="btn btn-secondary btn-sm" style="padding:3px 7px;">↓</button>` : ""}
+                <button type="button" data-ddel="${idx}" style="color:#DC2626; font-size:12px; font-weight:800; padding:4px 6px;">Sil</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <input class="input" data-df="name" data-di="${idx}" value="${esc(dep.name)}" placeholder="Bölüm / Kadro Adı" />
+              <input type="number" class="input" data-df="quota" data-di="${idx}" value="${esc(dep.quota)}" placeholder="Kontenjan" />
+            </div>
+            <div class="grid-2">
+              <input class="input" data-df="kpss" data-di="${idx}" value="${esc(dep.kpss)}" placeholder="KPSS (Örn: KPSS P3 ≥ 70)" />
+              <input class="input" data-df="education" data-di="${idx}" value="${esc(dep.education)}" placeholder="Eğitim (Örn: Lisans)" />
+            </div>
+            <div class="grid-2">
+              <input class="input" data-df="employmentType" data-di="${idx}" value="${esc(dep.employmentType)}" placeholder="İstihdam / Nitelik" />
+              <input class="input" data-df="applyChannel" data-di="${idx}" value="${esc(dep.applyChannel)}" placeholder="Başvuru Kanalı" />
+            </div>
+            <input class="input" data-df="extraCondition" data-di="${idx}" value="${esc(dep.extraCondition)}" placeholder="Özel Şart / Not" />
+          </div>
+        `).join("");
+
+        wrap.querySelectorAll("[data-df]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const i = Number(inp.getAttribute("data-di"));
+            const f = inp.getAttribute("data-df");
+            d.departments[i][f] = f === "quota" ? (Number(inp.value) || 0) : inp.value;
+            refreshPreviews();
+          });
+        });
+        wrap.querySelectorAll("[data-dint]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = Number(btn.getAttribute("data-dint"));
+            d.departments[i].interview = btn.getAttribute("data-val");
+            renderDepList();
+            refreshPreviews();
+          });
+        });
+        wrap.querySelectorAll("[data-dmove]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = Number(btn.getAttribute("data-dmove"));
+            const dir = Number(btn.getAttribute("data-dir"));
+            const target = i + dir;
+            if (target < 0 || target >= d.departments.length) return;
+            const tmp = d.departments[i];
+            d.departments[i] = d.departments[target];
+            d.departments[target] = tmp;
+            renderDepList();
+            refreshPreviews();
+          });
+        });
+        wrap.querySelectorAll("[data-ddel]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            d.departments.splice(Number(btn.getAttribute("data-ddel")), 1);
+            renderDepList();
+            refreshPreviews();
+          });
+        });
+      }
+
+      renderDepList();
+
+      document.getElementById("parser-toggle").addEventListener("click", () => {
+        state.parserOpen = !state.parserOpen;
+        renderEditor(el);
+      });
+      document.getElementById("btn-run-parse").addEventListener("click", () => {
+        const parsed = parseTurkishAnnouncement(document.getElementById("parser-input").value);
+        if (!parsed) { showToast("Lütfen önce ilan metnini yapıştırın.", "error"); return; }
+        Object.assign(d, parsed);
+        renderEditor(el);
+        showToast(`Metin ayrıştırıldı! ${parsed.departments.length} bölüm dolduruldu.`);
+      });
+
+      document.getElementById("ed-back").addEventListener("click", () => { state.activeView = "listings"; renderNavigation(); renderView(); });
+      document.getElementById("ef-inst").addEventListener("input", (e) => { d.institution = e.target.value.toLocaleUpperCase("tr-TR"); refreshPreviews(); });
+      document.getElementById("ef-title").addEventListener("input", (e) => { d.title = e.target.value; refreshPreviews(); });
+      document.getElementById("ef-quota").addEventListener("input", (e) => { d.totalQuota = Number(e.target.value) || 0; });
+      document.getElementById("ef-cat").addEventListener("change", (e) => { d.category = e.target.value; refreshPreviews(); });
+      document.getElementById("ef-src").addEventListener("input", (e) => { d.sourceName = e.target.value; });
+      document.getElementById("ef-kpss").addEventListener("change", (e) => { d.kpssRequired = e.target.checked; });
+      document.getElementById("dm-range").addEventListener("click", () => { d.dateMode = "range"; d.startDate = d.startDate || offsetIstanbulISO(0); d.endDate = d.endDate || offsetIstanbulISO(7); renderEditor(el); });
+      document.getElementById("dm-manual").addEventListener("click", () => { d.dateMode = "manual"; renderEditor(el); });
+
+      const efStart = document.getElementById("ef-start");
+      if (efStart) efStart.addEventListener("change", (e) => { d.startDate = e.target.value; refreshPreviews(); });
+      const efEnd = document.getElementById("ef-end");
+      if (efEnd) efEnd.addEventListener("change", (e) => { d.endDate = e.target.value; refreshPreviews(); });
+      const efManual = document.getElementById("ef-manual");
+      if (efManual) efManual.addEventListener("input", (e) => { d.manualDateText = e.target.value; refreshPreviews(); });
+
+      document.getElementById("ef-sum").addEventListener("input", (e) => { d.summary = e.target.value; });
+      document.getElementById("ef-url").addEventListener("input", (e) => { d.applyUrl = e.target.value; });
+      document.getElementById("ef-pdf").addEventListener("input", (e) => { d.officialGuidePdfUrl = e.target.value; });
+
+      document.getElementById("btn-add-dep").addEventListener("click", () => {
+        d.departments.push({ id: "dep-" + Date.now(), name: "", quota: 50, interview: "yok", kpss: "KPSS P3 ≥ 60", education: "Lisans", employmentType: "4/B Sözleşmeli", applyChannel: "Kariyer Kapısı", extraCondition: "" });
+        renderDepList();
+        refreshPreviews();
+      });
+
+      async function savePosting(publishNow) {
+        if (!d.institution.trim() || !d.title.trim()) {
+          showToast("Kurum Adı ve İlan Başlığı zorunludur.", "error");
+          return;
+        }
+        const payload = JSON.parse(JSON.stringify(d));
+        delete payload._isNew;
+        payload.isPublished = publishNow;
+        payload.reviewStatus = publishNow ? "published" : "draft";
+        if (payload.dateMode === "manual") {
+          payload.startDate = null;
+          payload.endDate = null;
+        }
+        try {
+          await setDoc(doc(db, "postings", payload.id), {
+            ...payload,
+            createdAt: d._isNew ? serverTimestamp() : (d.createdAt || serverTimestamp()),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          state.activeView = "listings";
+          renderNavigation();
+          renderView();
+          showToast(publishNow ? "İlan Firestore'da canlı yayınlandı!" : "İlan taslak olarak kaydedildi.");
+        } catch (err) {
+          showPermAlert(translateFirebaseError(err));
+          showToast(translateFirebaseError(err), "error");
+        }
+      }
+
+      document.getElementById("btn-save-draft").addEventListener("click", () => savePosting(false));
+      document.getElementById("btn-save-publish").addEventListener("click", () => savePosting(true));
+    }
+
+    // =========================================================================
+    // 14. VIEW 5: SOSYAL MEDYA STÜDYOSU (1080×1920 9:16 CANVAS PNG)
+    // =========================================================================
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawStudioCanvas(canvas) {
+      const W = 1080;
+      const H = 1920;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif';
+      const colors = { green: "#16A34A", red: "#DC2626", yellow: "#EAB308", gray: "#64748B" };
+
+      const themes = {
+        light: { bg: "#F4F5F7", hText: "#0F172A", sub: "#475569", card: "#FFFFFF", cText: "#0F172A", cSub: "#475569", foot: "#0F172A" },
+        dark: { bg: "#090D16", hText: "#F8FAFC", sub: "#94A3B8", card: "#161F33", cText: "#F8FAFC", cSub: "#CBD5E1", foot: "#16A34A" }
+      };
+      const th = themes[state.studioTheme] || themes.light;
+
+      ctx.fillStyle = th.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.studioMode === "bulk") {
+        ctx.fillStyle = th.hText;
+        ctx.font = `800 54px ${font}`;
+        ctx.fillText(state.studioHeaderTitle || "GÜNCEL KAMU ALIMLARI", 64, 130);
+
+        ctx.fillStyle = th.sub;
+        ctx.font = `600 30px ${font}`;
+        ctx.fillText(`${state.studioDateSub}  •  ${state.settings.siteName}`, 64, 182);
+
+        const selected = state.postings.filter((p) => state.studioSelectedIds.includes(p.id)).slice(0, 7);
+        const startY = 230;
+        const gap = 22;
+        const cardH = Math.min(194, Math.floor((1470 - gap * Math.max(0, selected.length - 1)) / Math.max(1, selected.length)));
+
+        selected.forEach((p, i) => {
+          const m = analyzePosting(p);
+          const cy = startY + i * (cardH + gap);
+          const col = colors[m.key] || "#16A34A";
+
+          roundRect(ctx, 64, cy, W - 128, cardH, 22);
+          ctx.fillStyle = m.key === "red" ? (state.studioTheme === "light" ? "#FEF2F2" : "#2A1215") : th.card;
+          ctx.fill();
+
+          roundRect(ctx, 64, cy, 14, cardH, 8);
+          ctx.fillStyle = col;
+          ctx.fill();
+
+          ctx.fillStyle = th.cSub;
+          ctx.font = `800 22px ${font}`;
+          ctx.fillText((p.institution || "").slice(0, 38), 104, cy + 48);
+
+          ctx.font = `800 20px ${font}`;
+          const bw = ctx.measureText(m.status).width + 38;
+          roundRect(ctx, W - 92 - bw, cy + 20, bw, 42, 21);
+          ctx.fillStyle = m.key === "yellow" ? "#FACC15" : col;
+          ctx.fill();
+          ctx.fillStyle = m.key === "yellow" ? "#422006" : "#FFFFFF";
+          ctx.fillText(m.status, W - 92 - bw + 19, cy + 48);
+
+          ctx.fillStyle = th.cText;
+          ctx.font = `800 39px ${font}`;
+          ctx.fillText((p.title || "").slice(0, 32), 104, cy + 106);
+
+          ctx.fillStyle = th.cSub;
+          ctx.font = `600 25px ${font}`;
+          ctx.fillText(`${m.dateLabel} ${m.dateText}`, 104, cy + cardH - 28);
+        });
+      } else {
+        const item = state.postings.find((p) => p.id === state.studioSingleId) || state.postings[0];
+        if (item) {
+          const m = analyzePosting(item);
+          const col = colors[m.key] || "#16A34A";
+
+          roundRect(ctx, 64, 90, W - 128, 360, 30);
+          ctx.fillStyle = col;
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.font = `800 28px ${font}`;
+          ctx.fillText(item.institution || "", 110, 172);
+
+          ctx.font = `800 24px ${font}`;
+          const sbw = ctx.measureText(m.status).width + 44;
+          roundRect(ctx, W - 110 - sbw, 138, sbw, 48, 24);
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(m.status, W - 110 - sbw + 22, 170);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `800 56px ${font}`;
+          ctx.fillText((item.title || "").slice(0, 26), 110, 270);
+
+          ctx.font = `700 31px ${font}`;
+          ctx.fillText(`${m.dateLabel} ${m.dateText}  •  ${fmtNum(item.totalQuota)} Kadro`, 110, 360);
+
+          ctx.fillStyle = th.hText;
+          ctx.font = `800 34px ${font}`;
+          ctx.fillText("BAŞVURU BÖLÜMLERİ & MÜLAKAT DURUMU", 64, 528);
+
+          const deps = (item.departments || []).slice(0, 4);
+          deps.forEach((dep, idx) => {
+            const dy = 568 + idx * 270;
+            roundRect(ctx, 64, dy, W - 128, 240, 24);
+            ctx.fillStyle = th.card;
+            ctx.fill();
+
+            roundRect(ctx, 64, dy, 14, 240, 8);
+            ctx.fillStyle = col;
+            ctx.fill();
+
+            ctx.fillStyle = th.cText;
+            ctx.font = `800 38px ${font}`;
+            ctx.fillText((dep.name || "").slice(0, 26), 110, dy + 68);
+
+            const qTxt = `${fmtNum(dep.quota)} Kadro`;
+            ctx.font = `800 24px ${font}`;
+            const qw = ctx.measureText(qTxt).width + 36;
+            roundRect(ctx, W - 104 - qw, dy + 34, qw, 46, 23);
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillText(qTxt, W - 104 - qw + 18, dy + 65);
+
+            const isVar = dep.interview === "var";
+            const iTxt = isVar ? "Sözlü Mülakat Var" : "Sözlü Mülakat Yok";
+            ctx.font = `800 26px ${font}`;
+            const iw = ctx.measureText(iTxt).width + 64;
+            roundRect(ctx, 110, dy + 106, iw, 52, 26);
+            ctx.fillStyle = isVar ? "#FEE2E2" : "#DCFCE7";
+            ctx.fill();
+            ctx.fillStyle = isVar ? "#EF4444" : "#10B981";
+            ctx.beginPath();
+            ctx.arc(138, dy + 132, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = isVar ? "#991B1B" : "#065F46";
+            ctx.fillText(iTxt, 162, dy + 141);
+
+            ctx.fillStyle = th.cSub;
+            ctx.font = `600 25px ${font}`;
+            ctx.fillText(`${dep.kpss || ""}  •  ${dep.education || ""}`, 110, dy + 204);
+          });
+        }
+      }
+
+      // Bottom CTA Footer
+      roundRect(ctx, 64, H - 170, W - 128, 108, 24);
+      ctx.fillStyle = th.foot;
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `800 30px ${font}`;
+      ctx.fillText("Tüm bölümler ve PDF linki biyografide", 106, H - 122);
+      ctx.font = `600 24px ${font}`;
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.fillText(`${state.settings.instagramHandle}  •  ${state.settings.siteUrl}`, 106, H - 84);
+    }
+
+    function buildSocialTexts() {
+      const siteUrl = (state.settings.siteUrl || "https://kamu-alim-site.vercel.app").replace(/\/$/, "");
+      const handle = state.settings.instagramHandle || "@kamualimtakip";
+
+      if (state.studioMode === "bulk") {
+        const selected = state.postings.filter((p) => state.studioSelectedIds.includes(p.id)).slice(0, 7);
+        const lines = selected.map((p) => {
+          const m = analyzePosting(p);
+          return `🔹 ${p.institution} — ${p.title} (${m.status} | ${m.dateText})`;
+        }).join("\n");
+
+        return {
+          ig: `📢 ${state.studioHeaderTitle} (${state.studioDateSub})\n\n${lines}\n\n📌 Tüm başvuru bölümleri, Sözlü Mülakat Var/Yok detayları ve ücretsiz İlan PDF'i için link biyografide!\n💾 Kaydetmeyi ve arkadaşlarına göndermeyi unutma.\n\n#kamualimi #kpss2026 #memuralimi #iscialimi #atama ${handle}`,
+          wa: `📢 *${state.studioHeaderTitle}*\n\n${lines}\n\n👉 Tüm bölümler ve PDF dokümanları:\n${siteUrl}`
+        };
+      }
+
+      const item = state.postings.find((p) => p.id === state.studioSingleId) || state.postings[0];
+      if (!item) return { ig: "", wa: "" };
+      const m = analyzePosting(item);
+      const noInt = (item.departments || []).filter((d) => d.interview === "yok").length;
+      const intNote = noInt > 0 ? "✅ Sözlü Mülakatsız bölümler mevcut!" : "🎙️ Sözlü Mülakatlı alım";
+      const deepLink = `${siteUrl}/#ilan-${item.id.replace(/^ilan-/, "")}`;
+
+      return {
+        ig: `🚨 ${item.institution} — ${item.title}!\n\n📅 ${m.dateLabel} ${m.dateText} [${m.status}]\n👥 Toplam: ${fmtNum(item.totalQuota)} Kadro\n${intNote}\n\n📄 Tüm bölüm şartları ve İlan PDF'i için biyografideki linke tıkla!\n#kpss #kamualimi #memuralimi ${handle}`,
+        wa: `📢 *${item.institution}*\n📌 *${item.title}* (${fmtNum(item.totalQuota)} Kadro)\n📅 ${m.dateLabel} ${m.dateText} [${m.status}]\n${intNote}\n\n👉 Bölümler ve İlan PDF'i için tıkla:\n${deepLink}`
+      };
+    }
+
+    function renderStudio(el) {
+      const pub = state.postings.filter((p) => p.isPublished);
+      const texts = buildSocialTexts();
+
+      el.innerHTML = `
+        <div class="studio-grid">
+          <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#F1F5F9; padding:4px; border-radius:12px;">
+              <button type="button" id="st-bulk" class="btn ${state.studioMode === "bulk" ? "btn-primary" : ""}" style="padding:8px;">Toplu Liste (9:16)</button>
+              <button type="button" id="st-single" class="btn ${state.studioMode === "single" ? "btn-primary" : ""}" style="padding:8px;">Tek İlan Detay</button>
+            </div>
+
+            <div class="field">
+              <label>Arka Plan Teması</label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" data-st-th="light" class="chip ${state.studioTheme === "light" ? "is-active" : ""}">Açık Minimal</button>
+                <button type="button" data-st-th="dark" class="chip ${state.studioTheme === "dark" ? "is-active" : ""}">Koyu Gece</button>
+              </div>
+            </div>
+
+            ${state.studioMode === "bulk"
+              ? `<div class="field"><label>Üst Başlık</label><input id="st-title" class="input" value="${esc(state.studioHeaderTitle)}" /></div>
+                 <div class="field"><label>Tarih Alt Başlığı</label><input id="st-date" class="input" value="${esc(state.studioDateSub)}" /></div>
+                 <div class="field">
+                   <label>Görsele Eklenecek İlanlar (En fazla 7)</label>
+                   <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">
+                     ${pub.map((p) => `
+                       <label class="switch-row" style="padding:8px 10px;">
+                         <span style="font-size:12px;">${esc(p.institution)} — ${esc(p.title)}</span>
+                         <input type="checkbox" data-st-chk="${esc(p.id)}" ${state.studioSelectedIds.includes(p.id) ? "checked" : ""} />
+                       </label>
+                     `).join("")}
+                   </div>
+                 </div>`
+              : `<div class="field">
+                   <label>İlan Seçin</label>
+                   <select id="st-sel" class="select">
+                     ${pub.map((p) => `<option value="${esc(p.id)}" ${state.studioSingleId === p.id ? "selected" : ""}>${esc(p.institution + " — " + p.title)}</option>`).join("")}
+                   </select>
+                 </div>`}
+
+            <button type="button" id="btn-dl-png" class="btn btn-primary" style="padding:12px; font-size:13.5px;">⬇ 1080×1920 PNG İndir</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="canvas-stage"><canvas id="studio-canvas"></canvas></div>
+            <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <span style="font-size:12px; font-weight:800;">Instagram Açıklaması</span>
+                  <button type="button" id="copy-ig" class="btn btn-secondary btn-sm">Instagram Açıklamasını Kopyala</button>
+                </div>
+                <textarea readonly rows="4" class="textarea" style="font-size:11.5px;">${esc(texts.ig)}</textarea>
+              </div>
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <span style="font-size:12px; font-weight:800;">WhatsApp Kanal Mesajı</span>
+                  <button type="button" id="copy-wa" class="btn btn-secondary btn-sm">WhatsApp Kanal Mesajını Kopyala</button>
+                </div>
+                <textarea readonly rows="4" class="textarea" style="font-size:11.5px;">${esc(texts.wa)}</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById("studio-canvas");
+      drawStudioCanvas(canvas);
+
+      document.getElementById("st-bulk").addEventListener("click", () => { state.studioMode = "bulk"; renderStudio(el); });
+      document.getElementById("st-single").addEventListener("click", () => { state.studioMode = "single"; renderStudio(el); });
+      el.querySelectorAll("[data-st-th]").forEach((b) => {
+        b.addEventListener("click", () => { state.studioTheme = b.getAttribute("data-st-th"); renderStudio(el); });
+      });
+
+      const stTitle = document.getElementById("st-title");
+      if (stTitle) stTitle.addEventListener("input", (e) => { state.studioHeaderTitle = e.target.value; drawStudioCanvas(canvas); });
+      const stDate = document.getElementById("st-date");
+      if (stDate) stDate.addEventListener("input", (e) => { state.studioDateSub = e.target.value; drawStudioCanvas(canvas); });
+
+      el.querySelectorAll("[data-st-chk]").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          const id = inp.getAttribute("data-st-chk");
+          const idx = state.studioSelectedIds.indexOf(id);
+          if (inp.checked && idx === -1) state.studioSelectedIds.push(id);
+          else if (!inp.checked && idx !== -1) state.studioSelectedIds.splice(idx, 1);
+          renderStudio(el);
+        });
+      });
+
+      const stSel = document.getElementById("st-sel");
+      if (stSel) stSel.addEventListener("change", (e) => { state.studioSingleId = e.target.value; renderStudio(el); });
+
+      document.getElementById("btn-dl-png").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = `kamu-alim-9x16-${state.studioMode}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("1080×1920 PNG görseli indirildi!");
+      });
+      document.getElementById("copy-ig").addEventListener("click", () => copyText(texts.ig, "Instagram açıklaması kopyalandı!"));
+      document.getElementById("copy-wa").addEventListener("click", () => copyText(texts.wa, "WhatsApp kanal mesajı kopyalandı!"));
+    }
+
+    // =========================================================================
+    // 15. VIEW 6: AYARLAR & DUYURU BANDI + JSON BACKUP
+    // =========================================================================
+    function renderSettings(el) {
+      const b = state.banner;
+      const s = state.settings;
+      const bannerColors = { info: "#0F172A", warning: "#D97706", urgent: "#DC2626" };
+
+      el.innerHTML = `
+        <div class="grid-2" style="align-items:start;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <form id="banner-form" class="panel" style="display:flex; flex-direction:column; gap:12px;">
+              <h3 style="font-size:14.5px; font-weight:800;">Üst Duyuru Bandı (config/announcement_banner)</h3>
+              <div style="border-radius:10px; padding:10px 12px; color:#FFFFFF; font-size:12px; font-weight:700; background:${b.isActive ? (bannerColors[b.type] || "#0F172A") : "#64748B"};">
+                ${b.isActive ? esc(b.text || "Duyuru metni...") : "Duyuru bandı şu an pasif"}
+              </div>
+              <label class="switch-row"><span>Duyuru Bandı Aktif</span><input id="sb-act" type="checkbox" ${b.isActive ? "checked" : ""} /></label>
+              <div class="field"><label>Duyuru Metni</label><input id="sb-txt" class="input" value="${esc(b.text)}" /></div>
+              <div class="grid-2">
+                <div class="field"><label>Tip</label>
+                  <select id="sb-type" class="select">
+                    <option value="info" ${b.type === "info" ? "selected" : ""}>Bilgi (Koyu)</option>
+                    <option value="warning" ${b.type === "warning" ? "selected" : ""}>Uyarı (Turuncu)</option>
+                    <option value="urgent" ${b.type === "urgent" ? "selected" : ""}>Acil (Kırmızı)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Opsiyonel Link</label><input id="sb-link" class="input" value="${esc(b.linkUrl)}" placeholder="https://..." /></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Duyuru Bandını Firestore'a Kaydet</button>
+            </form>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <form id="settings-form" class="panel" style="display:flex; flex-direction:column; gap:12px;">
+              <h3 style="font-size:14.5px; font-weight:800;">Site &amp; Sosyal Ayarlar (config/app_settings)</h3>
+              <div class="grid-2">
+                <div class="field"><label>Site Adı</label><input id="ss-name" class="input" value="${esc(s.siteName)}" /></div>
+                <div class="field"><label>Instagram Kullanıcı Adı</label><input id="ss-ig" class="input" value="${esc(s.instagramHandle)}" /></div>
+              </div>
+              <div class="field"><label>Site URL (WhatsApp &amp; 9:16 Görsellerde Kullanılır)</label><input id="ss-url" class="input" value="${esc(s.siteUrl)}" placeholder="https://kamu-alim-site.vercel.app" /></div>
+              <div class="field"><label>WhatsApp Kanal Linki</label><input id="ss-wa" class="input" value="${esc(s.whatsappChannelUrl)}" /></div>
+              <label class="switch-row">
+                <span>PDF İndirmek İçin Ücretsiz Üyelik İste (requireAuthForPdf)</span>
+                <input id="ss-pdf" type="checkbox" ${s.requireAuthForPdf ? "checked" : ""} />
+              </label>
+              <button type="submit" class="btn btn-primary">Site Ayarlarını Firestore'a Kaydet</button>
+            </form>
+
+            <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+              <h3 style="font-size:14.5px; font-weight:800;">Yedekleme (JSON Dışa / İçe Aktar)</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" id="btn-export-json" class="btn btn-secondary" style="flex:1;">Tüm İlanları JSON İndir</button>
+                <label class="btn btn-dark" style="flex:1; cursor:pointer;">
+                  <span>JSON Dosyası Yükle (Firestore)</span>
+                  <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("banner-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await setDoc(doc(db, "config", "announcement_banner"), {
+            isActive: document.getElementById("sb-act").checked,
+            text: document.getElementById("sb-txt").value.trim(),
+            type: document.getElementById("sb-type").value,
+            linkUrl: document.getElementById("sb-link").value.trim()
+          });
+          showToast("Üst duyuru bandı Firestore'a kaydedildi!");
+        } catch (err) {
+          showToast(translateFirebaseError(err), "error");
+        }
+      });
+
+      document.getElementById("settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await setDoc(doc(db, "config", "app_settings"), {
+            siteName: document.getElementById("ss-name").value.trim() || "Kamu Alım Takip",
+            instagramHandle: document.getElementById("ss-ig").value.trim() || "@kamualimtakip",
+            siteUrl: document.getElementById("ss-url").value.trim() || "https://kamu-alim-site.vercel.app",
+            whatsappChannelUrl: document.getElementById("ss-wa").value.trim(),
+            requireAuthForPdf: document.getElementById("ss-pdf").checked
+          });
+          showToast("Site ayarları Firestore'a kaydedildi!");
+        } catch (err) {
+          showToast(translateFirebaseError(err), "error");
+        }
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ postings: state.postings, banner: state.banner, settings: state.settings }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `kamu-alim-firestore-yedek-${getIstanbulTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("JSON yedeği indirildi!");
+      });
+
+      document.getElementById("input-import-json").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const list = Array.isArray(parsed) ? parsed : parsed.postings;
+            if (!Array.isArray(list) || list.length === 0) throw new Error("Geçerli ilan listesi bulunamadı.");
+            const batch = writeBatch(db);
+            list.forEach((item) => {
+              const id = item.id || `ilan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+              batch.set(doc(db, "postings", id), {
+                ...item,
+                id,
+                updatedAt: serverTimestamp()
+              }, { merge: true });
+            });
+            await batch.commit();
+            showToast(`${list.length} ilan Firestore'a toplu yüklendi!`);
+          } catch (err) {
+            showToast("İçe aktarma hatası: " + translateFirebaseError(err), "error");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // =========================================================================
+    // 16. GLOBAL EVENT BINDINGS
+    // =========================================================================
+    const authErrBox = document.getElementById("auth-error");
+    const authInfoBox = document.getElementById("auth-info");
+
+    function showAuthMsg(errText, infoText) {
+      authErrBox.classList.toggle("hidden", !errText);
+      authErrBox.textContent = errText || "";
+      authInfoBox.classList.toggle("hidden", !infoText);
+      authInfoBox.textContent = infoText || "";
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showAuthMsg("", "");
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-password").value;
+      const btn = document.getElementById("btn-login-submit");
+      btn.disabled = true;
+      btn.textContent = "Giriş yapılıyor...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        showAuthMsg(translateFirebaseError(err), "");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "E-posta ile Giriş Yap";
+      }
+    });
+
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      showAuthMsg("", "");
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        showAuthMsg(translateFirebaseError(err), "");
+      }
+    });
+
+    document.getElementById("btn-reset-pass").addEventListener("click", async () => {
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        showAuthMsg("Şifre sıfırlama maili göndermek için önce e-posta adresinizi yazın.", "");
+        return;
+      }
+      showAuthMsg("", "");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthMsg("", "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.");
+      } catch (err) {
+        showAuthMsg(translateFirebaseError(err), "");
+      }
+    });
+
+    document.getElementById("btn-top-new").addEventListener("click", () => openEditor(null));
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Çıkış yapıldı", "info");
+    });
+
+    document.getElementById("confirm-cancel").addEventListener("click", closeConfirm);
+    document.getElementById("confirm-ok").addEventListener("click", async () => {
+      const fn = confirmCallback;
+      closeConfirm();
+      if (typeof fn === "function") await fn();
+    });
+  </script>
+</body>
+</html>
